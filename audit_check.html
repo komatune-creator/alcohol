@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7A3B69">
+<meta name="description" content="小松トータルケアクリニック減酒外来の、飲酒習慣セルフチェック（AUDIT）です。過去1年間の飲酒について10問にお答えください。">
+<title>飲酒習慣のセルフチェック（AUDIT）｜小松トータルケアクリニック 減酒外来</title>
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; font-family: 'Hiragino Kaku Gothic ProN','Hiragino Sans','Meiryo',sans-serif; background: #F5F0F3; color: #2A1F26; line-height: 1.7; }
+.header { background: #7A3B69; color: #fff; padding: 14px 20px; padding-top: calc(14px + env(safe-area-inset-top)); }
+.header-sub { font-size: 12px; opacity: .75; }
+.header-title { font-size: 18px; font-weight: 800; }
+.content { max-width: 720px; margin: 0 auto; padding: 20px 16px 60px; }
+.card { background: #fff; border-radius: 14px; border: 1px solid #E5D7E0; padding: 20px; margin-bottom: 16px; }
+h1 { font-size: 22px; color: #7A3B69; text-align: center; margin: 4px 0 6px; }
+.lead { font-size: 15px; }
+.note { font-size: 13px; color: #6E5868; }
+.info-box { background: #F5E8F1; border-radius: 10px; padding: 12px 16px; font-size: 14px; color: #5E2D51; margin-bottom: 16px; }
+.progress { text-align: center; font-size: 14px; color: #8A7385; margin-bottom: 8px; }
+.bar { height: 8px; background: #E5D7E0; border-radius: 4px; overflow: hidden; margin-bottom: 18px; }
+.bar > div { height: 100%; background: #7A3B69; transition: width .25s; }
+.q-title { font-size: 17px; font-weight: 700; margin-bottom: 6px; display: flex; gap: 10px; align-items: flex-start; }
+.q-num { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; background: #7A3B69; color: #fff; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+.q-note { font-size: 13px; color: #6E5868; margin: 0 0 12px 40px; }
+.opts { display: flex; flex-direction: column; gap: 10px; }
+.opt { display: block; width: 100%; text-align: left; min-height: 54px; padding: 12px 16px; background: #fff; border: 2px solid #E5D7E0; border-radius: 12px; font-size: 16px; font-family: inherit; color: #2A1F26; cursor: pointer; }
+.opt.selected { background: #7A3B69; border-color: #7A3B69; color: #fff; font-weight: 700; }
+.drink-ref { background: #F5E8F1; border-radius: 10px; padding: 12px 16px; font-size: 13px; color: #5E2D51; margin-bottom: 16px; }
+.nav { display: flex; gap: 12px; margin-top: 18px; }
+.btn { flex: 1; padding: 16px 12px; border-radius: 14px; font-size: 16px; font-weight: 700; font-family: inherit; border: 2px solid #7A3B69; cursor: pointer; text-align: center; text-decoration: none; display: inline-block; }
+.btn-primary { background: #7A3B69; color: #fff; }
+.btn-outline { background: #fff; color: #7A3B69; }
+.btn:disabled { background: #E5D7E0; border-color: #E5D7E0; color: #8A7385; cursor: not-allowed; }
+.score { text-align: center; }
+.score-num { font-size: 60px; font-weight: 900; line-height: 1.1; color: #7A3B69; }
+.score-max { font-size: 15px; color: #8A7385; }
+.result-head { font-size: 18px; font-weight: 800; margin: 14px 0 8px; text-align: center; }
+.result-box { border-radius: 12px; padding: 14px 16px; margin-top: 14px; font-size: 15px; }
+.lv0 { background: #E3F1E7; color: #1E5A35; }
+.lv1 { background: #FFF4D6; color: #6B4E00; }
+.lv2 { background: #FBE9DF; color: #7F3A18; }
+.lv3 { background: #F3E6EF; color: #5E2D51; }
+.caution { background: #FFF4D6; color: #6B4E00; border-radius: 12px; padding: 12px 16px; font-size: 14px; margin-top: 12px; }
+.scale { display: flex; height: 12px; border-radius: 6px; overflow: hidden; margin: 18px 0 4px; position: relative; }
+.scale span { display: block; height: 100%; }
+.scale-labels { display: flex; justify-content: space-between; font-size: 11px; color: #8A7385; }
+.marker { position: absolute; top: -5px; width: 4px; height: 22px; background: #2A1F26; border-radius: 2px; transform: translateX(-50%); }
+.footer { text-align: center; font-size: 12px; color: #8A7385; margin-top: 24px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-sub">小松トータルケアクリニック　減酒外来</div>
+  <div class="header-title">飲酒習慣のセルフチェック（AUDIT）</div>
+</div>
+
+<div class="content" id="main"></div>
+
+<script>
+// ── 設定（WEB予約が始まったら RESERVE_URL を予約ページのURLに差し替える） ──
+const RESERVE_URL = "";
+const CLINIC_PAGE_URL = "https://ktc-clinic.com/wp/aging-care/alcohol-reduction/";
+
+// ── AUDIT 10項目 ──
+const FREQ5 = [["ない",0],["1か月に1回未満",1],["1か月に1回",2],["週に1回",3],["毎日あるいはほとんど毎日",4]];
+const YES3  = [["ない",0],["あるが、過去1年間にはなし",2],["過去1年間にあり",4]];
+const QUESTIONS = [
+  { title:"あなたはアルコール含有飲料（お酒）をどのくらいの頻度で飲みますか？",
+    opts:[["飲まない",0],["1か月に1回以下",1],["1か月に2〜4回",2],["週に2〜3回",3],["週に4回以上",4]] },
+  { title:"飲酒するときには通常どのくらいの量を飲みますか？",
+    note:"「1ドリンク」は純アルコール10グラムです。ビール250ml、日本酒0.5合（90ml）、焼酎（25%）50mlが1ドリンクにあたります。",
+    opts:[["1〜2ドリンク",0],["3〜4ドリンク",1],["5〜6ドリンク",2],["7〜9ドリンク",3],["10ドリンク以上",4]] },
+  { title:"一度に6ドリンク以上飲酒することがどのくらいの頻度でありますか？",
+    note:"6ドリンクは、ビールならロング缶3本、日本酒なら3合、焼酎（25%）なら300mlにあたります。", opts:FREQ5 },
+  { title:"過去1年間に、飲み始めると止められなかったことが、どのくらいの頻度でありましたか？", opts:FREQ5 },
+  { title:"過去1年間に、普通だと行えることを飲酒していたためにできなかったことが、どのくらいの頻度でありましたか？", opts:FREQ5 },
+  { title:"過去1年間に、深酒のあと体調を整えるために、朝迎え酒をしなければならなかったことが、どのくらいの頻度でありましたか？", opts:FREQ5 },
+  { title:"過去1年間に、飲酒後に罪悪感や自責の念にかられたことが、どのくらいの頻度でありましたか？", opts:FREQ5 },
+  { title:"過去1年間に、飲酒のため前夜の出来事を思い出せなかったことが、どのくらいの頻度でありましたか？", opts:FREQ5 },
+  { title:"飲酒した際に、あなた自身がけがをしたり、あるいは他の誰かにけがを負わせたことがありますか？", opts:YES3 },
+  { title:"肉親や親戚、友人、医師、あるいは他の健康管理にたずさわる人が、あなたの飲酒について心配したり、飲酒量を減らすように勧めたりしたことがありますか？", opts:YES3 },
+];
+
+let step = 0;            // 0=はじめに 1..10=各設問 11=結果
+let answers = new Array(10).fill(null);
+
+const main = document.getElementById("main");
+
+function render() {
+  if (step === 0) main.innerHTML = intro();
+  else if (step <= 10) main.innerHTML = question(step - 1);
+  else main.innerHTML = result();
+  bind();
+  window.scrollTo(0, 0);
+}
+
+function intro() {
+  return `
+    <h1>飲酒習慣のセルフチェック</h1>
+    <div class="card lead">
+      <p>AUDIT（オーディット）は、世界保健機関（WHO）が作成した、お酒との付き合い方を確かめるための10問のチェックです。</p>
+      <p>当院の減酒外来では、ご予約の前にこのチェックを行っていただいています。<strong>過去1年間</strong>のご自身の飲酒について、思い当たるものを選んでください。所要時間は3分ほどです。</p>
+    </div>
+    <div class="info-box">
+      回答はお使いの端末の中だけで計算され、どこにも送信・保存されません。
+    </div>
+    <div class="nav"><button class="btn btn-primary" data-go="1">チェックを始める →</button></div>
+  `;
+}
+
+function question(i) {
+  const q = QUESTIONS[i];
+  const done = answers.filter(v => v !== null).length;
+  return `
+    <div class="progress">${i + 1} / 10 問</div>
+    <div class="bar"><div style="width:${done * 10}%"></div></div>
+    ${i <= 2 ? `<div class="drink-ref"><strong>「1ドリンク」の目安：</strong>純アルコール10g＝ビール250ml／日本酒0.5合（90ml）／焼酎（25%）50ml／ウイスキー シングル1杯（30ml）</div>` : ""}
+    <div class="card">
+      <div class="q-title"><span class="q-num">${i + 1}</span><span>${q.title}</span></div>
+      ${q.note ? `<div class="q-note">${q.note}</div>` : ""}
+      <div class="opts">
+        ${q.opts.map(([label, v]) => `<button class="opt${answers[i] === v ? " selected" : ""}" data-answer="${v}">${label}</button>`).join("")}
+      </div>
+    </div>
+    <div class="nav">
+      <button class="btn btn-outline" data-go="${i}">← 戻る</button>
+      <button class="btn btn-primary" data-go="${i + 2}" ${answers[i] === null ? "disabled" : ""}>${i === 9 ? "結果を見る →" : "次へ →"}</button>
+    </div>
+  `;
+}
+
+function level(total) {
+  if (total < 8) return {
+    cls:"lv0", head:"現時点で、お酒による大きな問題は見られません",
+    body:"今の飲み方を続けながら、休肝日をつくるなど、無理のない範囲でお酒と付き合っていきましょう。健診の結果が気になる方や、量を減らしたい方は、減酒外来でご相談いただけます。",
+    reserve:true };
+  if (total < 15) return {
+    cls:"lv1", head:"飲酒量を見直すとよい段階です",
+    body:"今の飲み方を続けると、将来、肝臓や血圧などに影響が出るおそれがあります。この段階で飲む量を減らすことが、とても効果的です。減酒外来で、一緒に目標と方法を考えましょう。",
+    reserve:true };
+  if (total < 20) return {
+    cls:"lv2", head:"お酒による健康への影響が心配される段階です",
+    body:"お酒が体や生活に影響を与え始めている可能性があります。早めにご相談ください。減酒外来では、飲酒量の記録や検査、必要に応じたお薬で、減酒を医学的にサポートします。",
+    reserve:true };
+  return {
+    cls:"lv3", head:"減酒ではなく、断酒を目指す治療が適している可能性があります",
+    body:"20点以上の場合、お酒を「減らす」よりも「やめる」ことを目指す、専門的な治療が勧められます。そのため、当院の減酒外来ではお受けしておりません。かかりつけの医師か、お住まいの地域の精神保健福祉センター（アルコールの相談窓口があります）にご相談ください。アルコール専門の医療機関をご紹介してもらえます。",
+    reserve:false };
+}
+
+function result() {
+  const total = answers.reduce((s, v) => s + (v || 0), 0);
+  const L = level(total);
+  const pct = Math.min(total / 40 * 100, 100);
+  const withdrawal = answers[5] >= 2 || total >= 20;
+  const reserveBtn = RESERVE_URL
+    ? `<a class="btn btn-primary" href="${RESERVE_URL}">WEB予約へ進む →</a>`
+    : `<a class="btn btn-primary" href="${CLINIC_PAGE_URL}">減酒外来のページに戻る</a>`;
+  return `
+    <h1>チェックの結果</h1>
+    <div class="card">
+      <div class="score">
+        <div class="score-num">${total}</div>
+        <div class="score-max">/ 40点</div>
+      </div>
+      <div class="scale">
+        <span style="width:20%;background:#7FB98F"></span>
+        <span style="width:17.5%;background:#E5C25A"></span>
+        <span style="width:12.5%;background:#D98B5F"></span>
+        <span style="width:50%;background:#A6789A"></span>
+        <div class="marker" style="left:${pct}%"></div>
+      </div>
+      <div class="scale-labels"><span>0</span><span>8</span><span>15</span><span>20</span><span>40</span></div>
+      <div class="result-box ${L.cls}">
+        <div style="font-weight:800;margin-bottom:6px">${L.head}</div>
+        ${L.body}
+      </div>
+      ${withdrawal ? `<div class="caution"><strong>ご注意ください：</strong>毎日たくさん飲んでいる方が急にお酒をやめると、手のふるえ・汗・不眠などの離脱症状が出ることがあります。自己判断で急にやめず、医療機関にご相談ください。</div>` : ""}
+    </div>
+    ${L.reserve ? `
+    <div class="card">
+      <p style="margin-top:0">減酒外来をご希望の方は、${RESERVE_URL ? "WEB予約の「初診」枠からご予約ください。" : "減酒外来のページにある案内に沿ってご予約ください。"}この画面の点数を控えておくと、受診がスムーズです。受診当日にも、院内で改めてお話を伺います。</p>
+      <div class="nav" style="margin-top:0">${reserveBtn}</div>
+    </div>` : `
+    <div class="card note">
+      このチェックは目安です。点数だけで病気の有無が決まるわけではありません。気になることがあれば、まずはかかりつけの医師にご相談ください。
+    </div>`}
+    <div class="nav">
+      <button class="btn btn-outline" data-reset="1">もう一度チェックする</button>
+    </div>
+    <p class="note">※このチェックは診断ではなく、飲酒習慣を見直すための目安です。</p>
+    <div class="footer">小松トータルケアクリニック　減酒外来</div>
+  `;
+}
+
+function bind() {
+  main.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => { step = Number(b.dataset.go); render(); }));
+  main.querySelectorAll("[data-answer]").forEach(b => b.addEventListener("click", () => {
+    answers[step - 1] = Number(b.dataset.answer);
+    setTimeout(() => { step += 1; render(); }, 180);
+    b.classList.add("selected");
+  }));
+  main.querySelectorAll("[data-reset]").forEach(b => b.addEventListener("click", () => { answers = new Array(10).fill(null); step = 0; render(); }));
+}
+
+render();
+</script>
+</body>
+</html>
